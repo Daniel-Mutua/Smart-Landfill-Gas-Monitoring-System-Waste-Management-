@@ -4,15 +4,6 @@ An ESP32-based IoT prototype for monitoring landfill-site environmental
 conditions, observing gas-sensor readings, recording trends, and issuing
 local alerts when configured thresholds are exceeded.
 
-> **Important sensor limitation:** The MQ-2 is a broad
-> combustible-gas/smoke sensor. It can respond to methane, but it is
-> **not a selective methane instrument and it does not measure carbon
-> dioxide (CO₂)**. Do not label MQ-2 readings as CO₂ concentration or as
-> certified methane ppm. For meaningful methane and CO₂ measurements,
-> use suitable calibrated, gas-specific sensors (for example, an NDIR
-> CO₂ sensor and an appropriate methane sensor). This prototype is for
-> educational monitoring, not life-safety or regulatory decisions.
-
 ## 1. Project overview
 
 Landfills can release gases as organic waste decomposes. Monitoring

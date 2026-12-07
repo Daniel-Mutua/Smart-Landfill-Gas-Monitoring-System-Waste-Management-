@@ -347,25 +347,6 @@ smart-landfill-gas-monitoring/
     └── project-prototype.jpg
 ```
 
-Do not upload Wi-Fi passwords, API keys, SIM credentials, or other
-secrets to the repository.
+## 12. License
 
-## 12. Project status
-
-**Stage:** Project specification and hardware planning.
-
-Update this section as the build progresses:
-
--   [ ] Hardware assembled
--   [ ] Sensor readings tested individually
--   [ ] Local buzzer and LED alerts implemented
--   [ ] Wi-Fi data transmission implemented
--   [ ] Dashboard and data logging implemented
--   [ ] Threshold and fault handling tested
--   [ ] Documentation, wiring diagram, and demonstration completed
-
-## 13. License
-
-Choose a license before publishing the repository. If this is an
-academic or institutional project, confirm any ownership or licensing
-requirements with the relevant institution.
+MIT

@@ -10,8 +10,8 @@
 // WIFI SETTINGS
 // ==================================================
 
-const char* WIFI_SSID = "Tinkacode 4G";
-const char* WIFI_PASSWORD = "Tinkacode#12";
+const char* WIFI_SSID = "Your_wifi_username";
+const char* WIFI_PASSWORD = "Your_Password";
 
 // ==================================================
 // PIN CONFIGURATION - ESP32 WROOM 32

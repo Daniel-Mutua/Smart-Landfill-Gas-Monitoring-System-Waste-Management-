@@ -267,6 +267,7 @@ The project combines ESP32-based processing, gas-sensor response monitoring, tem
 The successful soldering of the ESP32 and sensors onto a PCB represents an important step towards a more permanent and organized hardware prototype. Further electrical inspection, functional testing, and sensor validation will help establish the reliability and capabilities of the completed system.
 
 ##16. License
+
 This project is released under the MIT License.
 
 ---

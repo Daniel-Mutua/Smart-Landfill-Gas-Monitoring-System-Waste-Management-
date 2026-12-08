@@ -1,352 +1,279 @@
 # Smart Landfill Gas Monitoring System
 
-An ESP32-based IoT prototype for monitoring landfill-site environmental
-conditions, observing gas-sensor readings, recording trends, and issuing
-local alerts when configured thresholds are exceeded.
+An ESP32-based IoT prototype designed to monitor environmental conditions and gas-sensor responses, display readings locally, and provide alerts through an LCD and a Wi-Fi dashboard.
 
-## 1. Project overview
+## 1. Project Overview
 
-Landfills can release gases as organic waste decomposes. Monitoring
-environmental conditions can help identify changing trends and prompt
-further investigation. This project uses an ESP32 to collect readings
-from a gas sensor and a temperature/humidity sensor, display or transmit
-the data over a network, and activate visual and audible alerts when
-configured limits are crossed.
+The **Smart Landfill Gas Monitoring System** is an IoT-based environmental monitoring prototype intended to support the observation of gas-related conditions in landfill environments.
 
-### Main objectives
+The system uses an ESP32 microcontroller connected to an MQ-2 gas sensor and a DHT22 temperature and humidity sensor. It processes sensor readings, displays information on a 16×2 LCD, and makes live readings available through a web dashboard accessible over the local Wi-Fi network.
 
--   Collect and observe combustible-gas response from an MQ-2 sensor.
--   Measure ambient temperature and relative humidity using a DHT22 (or
-    compatible sensor).
--   Provide local warning indications using a buzzer and LEDs.
--   Send readings to a local dashboard or remote monitoring endpoint
-    over Wi-Fi.
--   Keep a timestamped record of readings so trends can be reviewed.
--   Provide an extensible platform for adding calibrated methane and CO₂
-    sensors.
+The hardware components, including the ESP32 and sensors, have been soldered onto a PCB to create a more permanent prototype assembly.
 
-## 2. Hardware requirements
+The system also includes visual and audible alerts using red and green LEDs and a buzzer.
 
-  --------------------------------------------------------------------------
-  Component                                 Quantity Purpose / notes
-  --------------------- ---------------------------- -----------------------
-  ESP32 development                                1 Main controller;
-  board                                              includes Wi-Fi on most
-                                                     ESP32-WROOM-32 boards
+## 2. Project Objectives
 
-  MQ-2 gas sensor                                  1 Broad
-  module                                             combustible-gas/smoke
-                                                     response; not a CO₂
-                                                     sensor
+- Monitor gas-sensor responses using an MQ-2 sensor.
+- Measure ambient temperature and humidity using a DHT22.
+- Display sensor readings on a 16×2 I2C LCD.
+- Provide a live monitoring dashboard over local Wi-Fi.
+- Indicate prototype alert conditions using LEDs and a buzzer.
+- Maintain a temporary history of sensor readings.
+- Allow recorded readings to be downloaded as a CSV file.
+- Develop a compact, soldered PCB-based hardware prototype.
 
-  Temperature and                                  1 Measures ambient
-  humidity sensor                                    temperature and
-  (DHT22)                                            relative humidity
+## 3. Hardware Components
 
-  GSM module or Wi-Fi                              1 Wi-Fi is built into the
-  connectivity                                       ESP32; an external GSM
-                                                     module is optional if
-                                                     cellular connectivity
-                                                     is required
+| Component | Quantity | Purpose |
+|---|---:|---|
+| ESP32-WROOM-32 development board | 1 | Main controller and Wi-Fi communication |
+| MQ-2 gas sensor | 1 | Combustible-gas and smoke response |
+| DHT22 sensor | 1 | Temperature and humidity measurement |
+| 16×2 I2C LCD | 1 | Local display |
+| Red LED | 1 | Prototype warning indication |
+| Green LED | 1 | Normal-status indication |
+| Buzzer | 1 | Audible prototype alert |
+| PCB board | 1 | Permanent circuit assembly |
+| Connecting wires and solder | As required | Electrical connections |
+| USB power/programming cable | 1 | Programming and power |
 
-  Buzzer                                           1 Audible local alert
+## 4. Hardware Assembly and PCB Integration
 
-  Red LED                                          1 Warning / threshold
-                                                     exceeded
+The project has progressed from individual component connections to a soldered PCB-based prototype.
 
-  Green LED                                        1 Normal operating
-                                                     indication
+The ESP32 development board and sensors have been soldered onto the PCB to provide a more permanent hardware arrangement.
 
-  Resistors, jumper                        As needed Connections and LED
-  wires and breadboard                               current limiting;
-                                                     voltage conditioning
-                                                     may be required
+### Current assembly status
 
-  Enclosure                                        1 Protects electronics;
-                                                     sensor openings and
-                                                     ventilation must not
-                                                     obstruct gas exposure
-  --------------------------------------------------------------------------
+- ESP32 development board: soldered onto the PCB.
+- MQ-2 gas sensor: integrated into the PCB assembly.
+- DHT22 sensor: integrated into the PCB assembly.
+- Other peripherals: connected according to the circuit arrangement and project wiring.
 
-**Additional recommended items:** suitable power supply, LED
-current-limiting resistors, a voltage divider or logic-level interface
-for the MQ-2 analog output, and a calibrated reference instrument for
-validation.
+The PCB assembly is intended to reduce loose connections and make the prototype easier to handle during testing and demonstrations.
 
-## 3. System architecture
+**Note:** The completed soldered assembly still requires electrical inspection and functional testing to confirm that all connections operate correctly.
 
-``` text
-        MQ-2 gas sensor ─────┐
-                             │
-        DHT22 sensor ────────┤
-                             ▼
-                       ESP32 controller
-                         │     │
-              ┌──────────┘     └──────────────┐
-              ▼                               ▼
-       Local indicators                 Wi-Fi / optional GSM
-       - Buzzer                              │
-       - Red LED                             ▼
-       - Green LED                    Dashboard / data store
-                                              │
-                                              ▼
-                                      Trend review / alerts
+## 5. ESP32 Pin Configuration
+
+The current Arduino firmware uses the following pin assignments:
+
+| Component | ESP32 GPIO |
+|---|---|
+| MQ-2 analog output | GPIO 34 |
+| DHT22 data | GPIO 4 |
+| LCD SDA | GPIO 21 |
+| LCD SCL | GPIO 22 |
+| Red LED | GPIO 27 |
+| Green LED | GPIO 26 |
+| Buzzer | GPIO 25 |
+
+The pin assignments should remain consistent between the physical PCB connections and the Arduino firmware.
+
+**Electrical considerations:**
+- ESP32 GPIO pins operate at 3.3V logic levels.
+- The MQ-2 analog output must be appropriately conditioned so that it does not exceed the ESP32 ADC input voltage.
+- The LCD I2C interface must not expose ESP32 GPIO pins to 5V.
+- The MQ-2 heating element requires an appropriate power supply.
+- All connected modules must have compatible power and ground arrangements.
+
+## 6. Software and Development Environment
+
+### Development environment
+
+- Arduino IDE 2.3.6
+- ESP32 board support package
+- C++ (Arduino framework)
+
+### Libraries
+
+The firmware uses:
+
+- `WiFi.h` – Wi-Fi connectivity.
+- `WebServer.h` – Local HTTP web server.
+- `Wire.h` – I2C communication.
+- `LiquidCrystal_I2C.h` – LCD control.
+- `DHT.h` – DHT22 sensor readings.
+- `math.h` – Mathematical operations.
+
+## 7. System Architecture
+
+The system follows a simple sensor-to-controller-to-display architecture.
+
+```text
+          MQ-2 Gas Sensor
+                 |
+                 |
+             ESP32
+                 |
+        +--------+---------+
+        |        |         |
+      DHT22    16x2 LCD   LEDs/Buzzer
+        |        |         |
+        +--------+---------+
+                 |
+              Wi-Fi
+                 |
+          Local Web Server
+                 |
+          Web Dashboard
+                 |
+       Live Data and History
 ```
 
-The ESP32 reads the sensors, evaluates configured warning thresholds,
-controls the local indicators, and transmits readings when network
-connectivity is available.
+The ESP32 collects sensor readings, processes the information, updates the LCD and alert indicators, and serves the readings through its local web server.
 
-## 4. Suggested wiring reference
+## 8. Monitoring and Alert System
 
-The following is an example pin assignment for an ESP32-WROOM-32.
-Confirm the pin labels on your particular board before wiring.
+### Gas monitoring
 
-  -----------------------------------------------------------------------
-  Module / signal         ESP32 connection        Notes
-  ----------------------- ----------------------- -----------------------
-  MQ-2 VCC                External 5 V supply     MQ-2 heater/module
-                                                  commonly requires 5 V;
-                                                  check your module
-                                                  specification
+The MQ-2 sensor provides an analog reading through GPIO 34.
 
-  MQ-2 GND                GND                     Grounds must be common
+The current firmware uses a configurable raw ADC threshold:
 
-  MQ-2 AO                 GPIO 34 through a       **Never assume the
-                          suitable voltage        analog output is 3.3 V
-                          divider / level         safe.** A 5 V-powered
-                          interface               module may output a
-                                                  voltage above the ESP32
-                                                  ADC limit
+- Default demonstration threshold: `1800`
 
-  DHT22 VCC               3.3 V                   Check the exact
-                                                  sensor/module
-                                                  requirements
+This value is a prototype setting and is not a calibrated gas concentration or an established safety limit.
 
-  DHT22 DATA              GPIO 4                  For a bare 4-pin DHT22,
-                                                  add a suitable pull-up
-                                                  resistor between DATA
-                                                  and VCC; many 3-pin
-                                                  modules already include
-                                                  one
+### Temperature monitoring
 
-  DHT22 GND               GND                     Common ground
+The DHT22 measures ambient temperature and humidity.
 
-  Red LED anode           GPIO 26 through a       LED cathode to GND
-                          current-limiting        
-                          resistor                
+The current demonstration temperature threshold is:
 
-  Green LED anode         GPIO 27 through a       LED cathode to GND
-                          current-limiting        
-                          resistor                
+- Default demonstration threshold: `50°C`
 
-  Buzzer signal           GPIO 25                 Use a transistor driver
-                                                  if the buzzer current
-                                                  exceeds what a GPIO can
-                                                  safely supply; observe
-                                                  buzzer polarity/type
-  -----------------------------------------------------------------------
+This is a configurable prototype alert setting, not a certified environmental or safety threshold.
 
-### Wiring and electrical cautions
+### Alert indications
 
--   Do not power the MQ-2 heater from an ESP32 GPIO pin. Use a suitable
-    regulated supply capable of providing the module's required current.
--   Connect the grounds of the ESP32 and sensor supply together where
-    the circuit requires a shared reference.
--   Protect the ESP32 ADC input. Use a correctly calculated divider or
-    level-shifting interface and verify the voltage with a multimeter
-    before connecting GPIO 34.
--   Do not connect 5 V signals directly to ESP32 GPIO pins.
--   Use a resistor in series with each LED.
--   Check whether your buzzer is an active or passive type. A passive
-    buzzer may need a tone/PWM signal; a higher-current buzzer needs a
-    driver.
--   Keep the electronics away from moisture, corrosive landfill gases,
-    heat, and any potentially hazardous atmosphere. The prototype
-    enclosure is not an explosion-proof enclosure.
+| Condition | Green LED | Red LED | Buzzer |
+|---|---|---|---|
+| Normal prototype status | ON | OFF | OFF |
+| Prototype threshold exceeded | OFF | ON | ON |
 
-## 5. Software and development environment
+The alert indicators communicate the prototype's programmed status. They must not be used as the basis for real-world evacuation or gas-safety decisions.
 
-Recommended development environment:
+## 9. LCD Display
 
--   Arduino IDE 2.x
--   ESP32 board support package for Arduino
--   DHT sensor library compatible with the selected DHT22
--   Wi-Fi library supplied with the ESP32 Arduino core
--   A dashboard/data-storage service or a local server, if remote
-    logging is enabled
+The system uses a 16×2 I2C LCD to display sensor information locally.
 
-### Initial setup
+The LCD alternates between two information screens approximately every three seconds.
 
-1.  Install Arduino IDE.
-2.  In Boards Manager, install the **esp32** platform by Espressif
-    Systems.
-3.  Select the board matching your hardware (for example, **ESP32 Dev
-    Module** if an exact board profile is unavailable).
-4.  Connect the ESP32 using a data-capable USB cable and select its
-    serial port.
-5.  Install a DHT sensor library and its required dependency through
-    Library Manager.
-6.  Upload a simple sensor test before combining all modules.
-7.  Add Wi-Fi credentials and dashboard settings only in a local
-    configuration file; do not commit passwords, tokens, or private keys
-    to a public repository.
+**Screen 1: Temperature and Humidity**
 
-## 6. Functional operation
+Displays the DHT22 temperature and humidity readings.
 
-A typical firmware cycle should:
+**Screen 2: Gas Monitoring**
 
-1.  Read the MQ-2 analog output.
-2.  Read temperature and humidity from the DHT22.
-3.  Check sensor-read validity and flag missing or implausible readings.
-4.  Compare readings against configurable project warning thresholds.
-5.  Update the LEDs and buzzer according to the current state.
-6.  Send readings and device status to the dashboard when connectivity
-    is available.
-7.  Store timestamped readings for later trend analysis.
-8.  Continue local sensing and alerting if the network is unavailable.
+Displays the MQ-2 raw analog reading and the prototype alert status.
 
-### Alert-state concept
+The LCD allows users to observe the system without accessing the web dashboard.
 
-  -----------------------------------------------------------------------
-  State                   Example indication      Meaning
-  ----------------------- ----------------------- -----------------------
-  Normal                  Green LED on; buzzer    Readings are within the
-                          off                     configured prototype
-                                                  range
+## 10. Web Dashboard
 
-  Warning                 Red LED on; buzzer      A configured threshold
-                          pattern                 has been crossed
+The ESP32 hosts a web dashboard on port 80.
 
-  Sensor / system fault   Distinct blink or fault A sensor read failed,
-                          message                 data is stale, or the
-                                                  device has a
-                                                  connectivity/power
-                                                  issue
-  -----------------------------------------------------------------------
+Users connected to the same Wi-Fi network can access it through the ESP32's assigned local IP address.
 
-Threshold values must be selected and validated for the actual sensor,
-installation, and intended purpose. MQ-2 raw ADC values are not
-universal gas concentrations. Do not copy a threshold from another
-project and treat it as a safe/unsafe exposure limit.
+### Dashboard features
 
-## 7. Data logging and dashboard
+- Live temperature readings.
+- Live humidity readings.
+- MQ-2 raw ADC readings.
+- Prototype alert status.
+- DHT22 sensor status.
+- LED and buzzer status.
+- System uptime.
+- Total sample count.
+- Live MQ-2 chart.
+- Sensor history table.
+- CSV data export.
 
-Recommended fields for each recorded sample:
+### Dashboard update interval
 
-  -----------------------------------------------------------------------
-  Field                               Description
-  ----------------------------------- -----------------------------------
-  timestamp                           Date and time of the sample
+The dashboard requests updated readings approximately every two seconds.
 
-  device_id                           Unique identifier for the
-                                      monitoring unit
+The dashboard is designed for local network access and does not currently require a cloud server.
 
-  mq2_raw                             Raw ADC reading (clearly identified
-                                      as a sensor response, not ppm)
+## 11. Data Logging and History
 
-  temperature_c                       DHT22 temperature in degrees
-                                      Celsius
+The firmware maintains a circular history buffer containing up to 60 sensor records in ESP32 RAM.
 
-  humidity_percent                    DHT22 relative humidity percentage
+The dashboard retrieves the available history and displays it in a table.
 
-  alert_state                         Normal, warning, or fault
+Users can export the available records as a CSV file for further analysis.
 
-  network_status                      Connected / disconnected
+**Current limitations:**
 
-  sensor_status                       Valid / read error
-  -----------------------------------------------------------------------
+- The history is stored in RAM.
+- Records are lost when the ESP32 restarts or loses power.
+- The system does not currently provide permanent database storage.
+- The recorded elapsed time represents time since startup, not a calendar date and time.
 
-A dashboard can display live readings, recent alert history, device
-connectivity, and time-series charts. If Wi-Fi is used, the ESP32 can
-send data to a local server on the same network. A GSM module is an
-optional alternative for installations without Wi-Fi; its exact wiring
-and software depend on the selected module and cellular network.
+## 12. PCB Prototype Development Status
 
-## 8. Testing checklist
+The project has progressed through the following stages:
 
--   [ ] ESP32 uploads and reports to the Serial Monitor.
--   [ ] DHT22 returns plausible temperature and humidity readings.
--   [ ] MQ-2 module powers up according to its datasheet and produces a
-    changing raw response during controlled testing.
--   [ ] MQ-2 analog voltage is confirmed to remain within the ESP32 ADC
-    input range.
--   [ ] Red and green LEDs operate through their resistors.
--   [ ] Buzzer operates using an appropriate driver, if required.
--   [ ] Threshold changes take effect as expected.
--   [ ] Sensor errors are detected and shown as faults rather than
-    silently treated as normal.
--   [ ] Wi-Fi reconnection is handled without stopping local monitoring.
--   [ ] Data records include timestamps and device status.
--   [ ] The system behaves predictably after a restart or temporary
-    power/network interruption.
+| Development stage | Status |
+|---|---|
+| Project planning | Completed |
+| Component selection | Completed |
+| ESP32 firmware development | Implemented |
+| MQ-2 integration | Assembled |
+| DHT22 integration | Assembled |
+| LCD integration | Implemented |
+| Wi-Fi connectivity | Implemented |
+| Local web dashboard | Implemented |
+| LED and buzzer alerts | Implemented |
+| PCB soldering and assembly | Completed |
+| Full PCB electrical inspection | Pending |
+| Complete system testing on PCB | Pending |
+| Sensor calibration | Pending |
+| Long-term data storage | Planned |
 
-Do not deliberately release methane or other combustible gas to test the
-device. Use safe, manufacturer-approved test methods and a controlled
-environment.
+## 13. Future Improvements
 
-## 9. Limitations and future improvements
+Possible future improvements include:
 
-### Current prototype limitations
+- Integrating a dedicated methane sensor.
+- Integrating a dedicated NDIR CO₂ sensor.
+- Adding permanent data storage using an SD card or database.
+- Adding accurate date and time using NTP or an RTC module.
+- Improving sensor calibration and data analysis.
+- Introducing secure remote monitoring.
+- Adding more advanced environmental trend visualizations.
+- Developing a protective enclosure for the PCB assembly.
+- Conducting controlled, manufacturer-approved sensor validation.
 
--   MQ-2 is cross-sensitive and affected by factors such as warm-up,
-    temperature, humidity, sensor age, and other gases.
--   MQ-2 does not provide a reliable, selective CO₂ measurement.
--   Raw ADC values are not equivalent to calibrated ppm.
--   Wi-Fi availability may be limited at remote landfill locations.
--   A hobby prototype is not certified for hazardous or explosive
-    atmospheres and must not be used as the sole safety alarm.
+## 14. Safety and Technical Limitations
 
-### Recommended future improvements
+This project is an educational IoT prototype.
 
--   Add a calibrated methane sensor suitable for the expected
-    concentration range.
--   Add an NDIR CO₂ sensor for actual carbon dioxide measurement.
--   Add sensor calibration, diagnostics, and periodic maintenance
-    records.
--   Add secure device authentication and encrypted data transport.
--   Add offline buffering so data is retained during network outages.
--   Add GPS/location metadata where appropriate and safe.
--   Add a solar/battery power subsystem for remote deployment.
--   Use an industrial, appropriately certified enclosure and
-    installation design for any real landfill deployment.
--   Compare sensor readings with calibrated reference equipment and
-    document uncertainty.
+The MQ-2 readings are raw sensor responses and must not be interpreted as accurate methane or CO₂ concentrations without appropriate sensor selection, calibration, and validation.
 
-## 10. Safety notice
+The prototype is not certified for landfill gas detection, hazardous-area operation, or emergency warning applications.
 
-This project is an educational prototype. It is **not** a certified gas
-detector, occupational exposure monitor, fire/explosion protection
-system, or substitute for professional landfill gas monitoring. Landfill
-gas can create serious health, fire, and explosion hazards. Real-site
-deployment requires a qualified safety/environmental professional,
-appropriate certified instruments, site-specific risk assessment, and
-compliance with applicable standards and regulations. Never enter a
-landfill gas hazard area or rely on this prototype to decide whether an
-area is safe.
+Do not expose the prototype to flammable gas, smoke, flames, or hazardous landfill environments during ordinary development and testing.
 
-## 11. Repository structure
 
-A suggested repository layout:
+## 15. Conclusion
 
-``` text
-smart-landfill-gas-monitoring/
-├── README.md
-├── firmware/
-│   └── smart_landfill_monitor/
-│       └── smart_landfill_monitor.ino
-├── docs/
-│   ├── system-architecture.md
-│   ├── wiring-diagram.png
-│   └── test-plan.md
-├── dashboard/
-│   └── README.md
-├── data/
-│   └── sample-readings.csv
-└── images/
-    └── project-prototype.jpg
-```
+The Smart Landfill Gas Monitoring System demonstrates how IoT technology can be used to collect, display, and monitor environmental sensor data.
 
-## 12. License
+The project combines ESP32-based processing, gas-sensor response monitoring, temperature and humidity measurement, an LCD interface, a local web dashboard, and prototype alert indicators.
 
-MIT
+The successful soldering of the ESP32 and sensors onto a PCB represents an important step towards a more permanent and organized hardware prototype. Further electrical inspection, functional testing, and sensor validation will help establish the reliability and capabilities of the completed system.
+
+##16. License
+This project is released under the MIT License.
+
+---
+
+**Project:** Smart Landfill Gas Monitoring System  
+**Controller:** ESP32-WROOM-32  
+**IDE:** Arduino IDE 2.3.6  
+**Hardware assembly:** Soldered PCB prototype  
+**Dashboard:** Local Wi-Fi web interface  
+**Project status:** PCB assembly completed; full integrated testing pending.
